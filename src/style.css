@@ -23,3 +23,5 @@ body{background:#fff7f2}
 #market{padding:36px 6%}
 .productGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding:36px 5%}.heroText h1{font-size:42px}.heroVisual img{height:280px}}
+.hero{display:grid!important;opacity:1!important;visibility:visible!important;height:auto!important;min-height:520px}
+.heroText,.heroVisual{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important}
