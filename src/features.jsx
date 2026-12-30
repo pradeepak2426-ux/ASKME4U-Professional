@@ -1,0 +1,4 @@
+export const wa=(phone,msg)=>window.open("https://wa.me/91"+String(phone).slice(-10)+"?text="+encodeURIComponent(msg),"_blank");
+export function orderSound(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,400,800].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.3;o.start(c.currentTime+t/1000);o.stop(c.currentTime+t/1000+.3)})}catch(e){} if(navigator.vibrate)navigator.vibrate([300,100,300,100,500])}
+export const callBtn=(phone,label)=><a href={"tel:"+phone}><button style={{padding:"10px 16px",margin:4,borderRadius:14,border:"none",background:"#1565c0",color:"#fff",fontWeight:"bold"}}>📞 {label}</button></a>;
+export const waBtn=(phone,msg,label)=><button style={{padding:"10px 16px",margin:4,borderRadius:14,border:"none",background:"#25D366",color:"#fff",fontWeight:"bold"}} onClick={()=>wa(phone,msg)}>💬 {label}</button>;
