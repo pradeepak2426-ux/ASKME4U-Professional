@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 const UPI="9008193764@ybl";
+const ADMIN_PASS="askme4u123";
 const CATS=["All","Hotel","Kirana","Grocery","Cloth","Footwear","Electronics","Medical","Beauty","Toys","Home","Books","Other"];
 const CAT_LABEL={All:"All",Hotel:"Hotel",Kirana:"Kirana",Grocery:"Bakery / Grocery",Cloth:"Fashion",Footwear:"Footwear",Electronics:"Electronics",Medical:"Medicine",Beauty:"Beauty",Toys:"Toys",Home:"Home Items",Books:"Books",Other:"Mobile"};
 const CAT_SUB={Hotel:"Hotels & Food",Kirana:"Daily Needs",Grocery:"Fresh Items",Cloth:"Dress & Fashion",Footwear:"Shoes & Chappal",Electronics:"TV, Fan, Fridge",Medical:"Health Care",Beauty:"Cosmetics",Toys:"Kids Toys",Home:"Mane Items",Books:"Books & Stationery",Other:"Phones & Accessories",All:"Ella Shop"};
@@ -82,6 +83,7 @@ export default function App(){
  const [products,setProducts]=useState(()=>load("ask3_products",DEMO_PRODUCTS));
  const [orders,setOrders]=useState(()=>load("ask3_orders",[])),[catalog,setCatalog]=useState(()=>load("ask3_catalog",[]));
  const [cart,setCart]=useState({}),[seller,setSeller]=useState(null),[dboy,setDboy]=useState(null);
+ const [admin,setAdmin]=useState(false),[adminPass,setAdminPass]=useState("");
  const [sf,setSf]=useState({shop:"",phone:"",pass:"",category:"Kirana",lat:0,lng:0}),[df,setDf]=useState({name:"",phone:"",pass:""});
  const [pf,setPf]=useState({name:"",qtyText:"",price:"",category:"Kirana",offer:"none",img:"",barcode:"",emoji:"🛒"});
  const [cf,setCf]=useState({name:"",phone:"",address:"",lat:0,lng:0}),[payMethod,setPayMethod]=useState("cod");
@@ -115,6 +117,7 @@ export default function App(){
   if(dboys.find(s=>s.phone===df.phone))return alert("Already ide, Login madi");
   const d={...df,id:Date.now()};setDboys([...dboys,d]);setDboy(d);alert("Delivery Boy ready!")}
  function dLogin(){const d=dboys.find(x=>x.phone===df.phone&&x.pass===df.pass);if(!d)return alert("Phone / password tappu");setDboy(d)}
+ function adminLogin(){if(adminPass===ADMIN_PASS){setAdmin(true);alert("✅ Admin Login aaytu")}else alert("❌ Password tappu")}
  async function lookupBarcode(code){if(!code)return;setScanMsg("Hudkuta ide...");
   const local=[...catalog,...products].find(c=>c.barcode===code);
   if(local){setPf({...pf,name:local.name,qtyText:local.qtyText||"",category:local.category||seller.category,img:local.img||"",emoji:local.emoji||"🛒",barcode:code,price:""});setScanMsg("✅ Siktu! Price hakki");return}
@@ -322,12 +325,18 @@ export default function App(){
   {view==="track"&&<div style={{maxWidth:640,margin:"auto"}}><h3>📍 Tracking</h3>
    <input style={inp} placeholder="Phone number" value={trackPhone} onChange={e=>setTrackPhone(e.target.value)}/>
    {orders.filter(o=>o.phone===trackPhone).map(o=>orderCard(o,"customer"))}</div>}
-  {view==="admin"&&<div style={{maxWidth:640,margin:"auto"}}><h3>Admin</h3>
-   <p>Sellers: {sellers.length}<br/>Delivery Boys: {dboys.length}<br/>Orders: {orders.length}<br/>Commission: ₹{Math.round(orders.reduce((s,o)=>s+o.productTotal,0)*.1)}</p>
-   {orders.map(o=><div key={o.id}>{orderCard(o,"admin")}
-    <select style={inp} value={o.status} onChange={e=>updOrder(o.id,{status:e.target.value})}>
-     <option>Order Placed</option><option>Accepted</option><option>Packing</option><option>Assigned to Delivery Boy</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div>)}
-  </div>}
+  {view==="admin"&&<div style={{maxWidth:640,margin:"auto"}}>
+   {!admin?<div style={{textAlign:"center"}}><h3>🔐 Admin Login</h3>
+    <input style={inp} type="password" placeholder="Admin password hakki" value={adminPass} onChange={e=>setAdminPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&adminLogin()}/>
+    <button style={{...btn,background:"#123a7a",color:"#fff",width:"95%",padding:14}} onClick={adminLogin}>🔐 Login</button></div>
+   :<div><h3>Admin</h3><button style={btn} onClick={()=>{setAdmin(false);setAdminPass("")}}>Logout</button>
+    <p>Sellers: {sellers.length}<br/>Delivery Boys: {dboys.length}<br/>Products: {products.length}<br/>Orders: {orders.length}<br/>Commission: ₹{Math.round(orders.reduce((s,o)=>s+o.productTotal,0)*.1)}</p>
+    <h4>Ella Sellers</h4>{sellers.map(s=><div key={s.id} style={card}>🏪 <b>{s.shop}</b> • {CAT_LABEL[s.category]}<br/>📞 {s.phone}</div>)}
+    <h4>Ella Orders</h4>
+    {orders.map(o=><div key={o.id}>{orderCard(o,"admin")}
+     <select style={inp} value={o.status} onChange={e=>updOrder(o.id,{status:e.target.value})}>
+      <option>Order Placed</option><option>Accepted</option><option>Packing</option><option>Assigned to Delivery Boy</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div>)}
+   </div>}</div>}
   </div>
   <div style={{background:"#123a7a",color:"#fff",padding:"34px 20px 90px",textAlign:"center"}}>
    <div style={{fontSize:34,fontWeight:900,fontStyle:"italic"}}>ASK<span style={{color:"#ff6a00"}}>ME</span><span style={{color:"#ff4d94"}}>4U</span></div>
