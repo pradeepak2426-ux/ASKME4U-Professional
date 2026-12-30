@@ -1,27 +1,69 @@
 import { useState, useEffect, useRef } from "react";
 const UPI="9008193764@ybl";
-const CATS=["All","Hotel","Kirana","Grocery","Cloth","Medical","Other"];
-const CAT_LABEL={All:"All",Hotel:"Hotel",Kirana:"Kirana",Grocery:"Bakery / Grocery",Cloth:"Dress",Medical:"Medicine",Other:"Mobile"};
-const CAT_SUB={Hotel:"Hotels & Food",Kirana:"Daily Needs",Grocery:"Fresh Items",Cloth:"Fashion",Medical:"Health Care",Other:"Phones & Accessories",All:"Ella Shop"};
+const CATS=["All","Hotel","Kirana","Grocery","Cloth","Footwear","Electronics","Medical","Beauty","Toys","Home","Books","Other"];
+const CAT_LABEL={All:"All",Hotel:"Hotel",Kirana:"Kirana",Grocery:"Bakery / Grocery",Cloth:"Fashion",Footwear:"Footwear",Electronics:"Electronics",Medical:"Medicine",Beauty:"Beauty",Toys:"Toys",Home:"Home Items",Books:"Books",Other:"Mobile"};
+const CAT_SUB={Hotel:"Hotels & Food",Kirana:"Daily Needs",Grocery:"Fresh Items",Cloth:"Dress & Fashion",Footwear:"Shoes & Chappal",Electronics:"TV, Fan, Fridge",Medical:"Health Care",Beauty:"Cosmetics",Toys:"Kids Toys",Home:"Mane Items",Books:"Books & Stationery",Other:"Phones & Accessories",All:"Ella Shop"};
 const CAT_IMG={
  All:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&auto=format&fit=crop",
  Hotel:"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&auto=format&fit=crop",
  Kirana:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&auto=format&fit=crop",
  Grocery:"https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&auto=format&fit=crop",
  Cloth:"https://images.unsplash.com/photo-1445205170230-053b83016050?w=400&auto=format&fit=crop",
+ Footwear:"https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&auto=format&fit=crop",
+ Electronics:"https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&auto=format&fit=crop",
  Medical:"https://images.unsplash.com/photo-1585435557343-3b092031a831?w=400&auto=format&fit=crop",
+ Beauty:"https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&auto=format&fit=crop",
+ Toys:"https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400&auto=format&fit=crop",
+ Home:"https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop",
+ Books:"https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop",
  Other:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&auto=format&fit=crop"};
 const PRESET=[
  {name:"Akki Rice",qtyText:"1kg",category:"Kirana",emoji:"🍚"},{name:"Atta",qtyText:"1kg",category:"Kirana",emoji:"🌾"},
  {name:"Sakkare Sugar",qtyText:"1kg",category:"Kirana",emoji:"🧂"},{name:"Sunflower Enne Oil",qtyText:"1L",category:"Kirana",emoji:"🛢️"},
- {name:"Toor Bele Dal",qtyText:"1kg",category:"Kirana",emoji:"🫘"},{name:"Tea Powder",qtyText:"250g",category:"Kirana",emoji:"🍵"},
  {name:"Biscuit",qtyText:"1 Packet",category:"Kirana",emoji:"🍪"},{name:"Soap",qtyText:"100g",category:"Kirana",emoji:"🧼"},
- {name:"Shampoo",qtyText:"180ml",category:"Kirana",emoji:"🧴"},{name:"Toothpaste",qtyText:"150g",category:"Kirana",emoji:"🪥"},
- {name:"Onion Eerulli",qtyText:"1kg",category:"Grocery",emoji:"🧅"},{name:"Potato Aalugadde",qtyText:"1kg",category:"Grocery",emoji:"🥔"},
- {name:"Tomato",qtyText:"1kg",category:"Grocery",emoji:"🍅"},{name:"Milk Haalu",qtyText:"500ml",category:"Grocery",emoji:"🥛"},
- {name:"Egg Motte",qtyText:"12",category:"Grocery",emoji:"🥚"},{name:"T-Shirt",qtyText:"L Size",category:"Cloth",emoji:"👕"},
- {name:"Saree",qtyText:"Free Size",category:"Cloth",emoji:"🥻"},{name:"Chicken Biryani",qtyText:"1 Plate",category:"Hotel",emoji:"🍗"},
- {name:"Masala Dosa",qtyText:"1",category:"Hotel",emoji:"🥞"},{name:"Paracetamol",qtyText:"10 Tablet",category:"Medical",emoji:"💊"}];
+ {name:"Onion Eerulli",qtyText:"1kg",category:"Grocery",emoji:"🧅"},{name:"Tomato",qtyText:"1kg",category:"Grocery",emoji:"🍅"},
+ {name:"Milk Haalu",qtyText:"500ml",category:"Grocery",emoji:"🥛"},{name:"Egg Motte",qtyText:"12",category:"Grocery",emoji:"🥚"},
+ {name:"T-Shirt",qtyText:"L Size",category:"Cloth",emoji:"👕"},{name:"Saree",qtyText:"Free Size",category:"Cloth",emoji:"🥻"},
+ {name:"Jeans Pant",qtyText:"32 Size",category:"Cloth",emoji:"👖"},{name:"Sports Shoes",qtyText:"8 Size",category:"Footwear",emoji:"👟"},
+ {name:"Chappal",qtyText:"8 Size",category:"Footwear",emoji:"🩴"},{name:"LED TV",qtyText:"32 inch",category:"Electronics",emoji:"📺"},
+ {name:"Ceiling Fan",qtyText:"1200mm",category:"Electronics",emoji:"🌀"},{name:"Mixer",qtyText:"750W",category:"Electronics",emoji:"🔌"},
+ {name:"Chicken Biryani",qtyText:"1 Plate",category:"Hotel",emoji:"🍗"},{name:"Masala Dosa",qtyText:"1",category:"Hotel",emoji:"🥞"},
+ {name:"Paracetamol",qtyText:"10 Tablet",category:"Medical",emoji:"💊"},{name:"Lipstick",qtyText:"1",category:"Beauty",emoji:"💄"},
+ {name:"Face Cream",qtyText:"50g",category:"Beauty",emoji:"🧴"},{name:"Toy Car",qtyText:"1",category:"Toys",emoji:"🚗"},
+ {name:"Teddy Bear",qtyText:"1",category:"Toys",emoji:"🧸"},{name:"Cooker",qtyText:"3L",category:"Home",emoji:"🍲"},
+ {name:"Notebook",qtyText:"200 Page",category:"Books",emoji:"📓"},{name:"Pen",qtyText:"1",category:"Books",emoji:"🖊️"}];
+const DEMO_SELLERS=[
+ {id:1,shop:"Fresh Kirana Store",phone:"9000000001",pass:"1234",category:"Kirana",lat:0,lng:0},
+ {id:2,shop:"Trendy Fashion Point",phone:"9000000002",pass:"1234",category:"Cloth",lat:0,lng:0},
+ {id:3,shop:"Hotel Biryani House",phone:"9000000003",pass:"1234",category:"Hotel",lat:0,lng:0},
+ {id:4,shop:"Daily Grocery Mart",phone:"9000000004",pass:"1234",category:"Grocery",lat:0,lng:0},
+ {id:5,shop:"City Medical Store",phone:"9000000005",pass:"1234",category:"Medical",lat:0,lng:0},
+ {id:6,shop:"Mobile World",phone:"9000000006",pass:"1234",category:"Other",lat:0,lng:0},
+ {id:7,shop:"Style Footwear",phone:"9000000007",pass:"1234",category:"Footwear",lat:0,lng:0},
+ {id:8,shop:"Smart Electronics",phone:"9000000008",pass:"1234",category:"Electronics",lat:0,lng:0},
+ {id:9,shop:"Glow Beauty Store",phone:"9000000009",pass:"1234",category:"Beauty",lat:0,lng:0},
+ {id:10,shop:"Kids Toy World",phone:"9000000010",pass:"1234",category:"Toys",lat:0,lng:0},
+ {id:11,shop:"Home Needs Store",phone:"9000000011",pass:"1234",category:"Home",lat:0,lng:0},
+ {id:12,shop:"Book House",phone:"9000000012",pass:"1234",category:"Books",lat:0,lng:0}];
+const DEMO_PRODUCTS=[
+ {id:1,sellerId:1,shop:"Fresh Kirana Store",name:"Rice",qtyText:"5kg",price:299,category:"Kirana",offer:"none",img:"",barcode:"",emoji:"🍚"},
+ {id:2,sellerId:2,shop:"Trendy Fashion Point",name:"T-Shirt",qtyText:"L Size",price:499,category:"Cloth",offer:"bogo",img:"",barcode:"",emoji:"👕"},
+ {id:3,sellerId:3,shop:"Hotel Biryani House",name:"Chicken Biryani",qtyText:"1 Plate",price:199,category:"Hotel",offer:"10",img:"",barcode:"",emoji:"🍗"},
+ {id:4,sellerId:3,shop:"Hotel Biryani House",name:"Masala Dosa",qtyText:"1",price:79,category:"Hotel",offer:"none",img:"",barcode:"",emoji:"🥞"},
+ {id:5,sellerId:4,shop:"Daily Grocery Mart",name:"Onion Eerulli",qtyText:"1kg",price:45,category:"Grocery",offer:"none",img:"",barcode:"",emoji:"🧅"},
+ {id:6,sellerId:4,shop:"Daily Grocery Mart",name:"Tomato",qtyText:"1kg",price:40,category:"Grocery",offer:"20",img:"",barcode:"",emoji:"🍅"},
+ {id:7,sellerId:1,shop:"Fresh Kirana Store",name:"Sunflower Enne Oil",qtyText:"1L",price:145,category:"Kirana",offer:"10",img:"",barcode:"",emoji:"🛢️"},
+ {id:8,sellerId:2,shop:"Trendy Fashion Point",name:"Saree",qtyText:"Free Size",price:899,category:"Cloth",offer:"20",img:"",barcode:"",emoji:"🥻"},
+ {id:9,sellerId:5,shop:"City Medical Store",name:"Paracetamol",qtyText:"10 Tablet",price:30,category:"Medical",offer:"none",img:"",barcode:"",emoji:"💊"},
+ {id:10,sellerId:6,shop:"Mobile World",name:"Mobile Phone",qtyText:"128GB",price:9999,category:"Other",offer:"10",img:"",barcode:"",emoji:"📱"},
+ {id:11,sellerId:7,shop:"Style Footwear",name:"Sports Shoes",qtyText:"8 Size",price:999,category:"Footwear",offer:"20",img:"",barcode:"",emoji:"👟"},
+ {id:12,sellerId:8,shop:"Smart Electronics",name:"LED TV",qtyText:"32 inch",price:12999,category:"Electronics",offer:"10",img:"",barcode:"",emoji:"📺"},
+ {id:13,sellerId:8,shop:"Smart Electronics",name:"Ceiling Fan",qtyText:"1200mm",price:1899,category:"Electronics",offer:"none",img:"",barcode:"",emoji:"🌀"},
+ {id:14,sellerId:9,shop:"Glow Beauty Store",name:"Face Cream",qtyText:"50g",price:199,category:"Beauty",offer:"bogo",img:"",barcode:"",emoji:"🧴"},
+ {id:15,sellerId:10,shop:"Kids Toy World",name:"Toy Car",qtyText:"1",price:299,category:"Toys",offer:"none",img:"",barcode:"",emoji:"🚗"},
+ {id:16,sellerId:11,shop:"Home Needs Store",name:"Cooker",qtyText:"3L",price:1199,category:"Home",offer:"20",img:"",barcode:"",emoji:"🍲"},
+ {id:17,sellerId:12,shop:"Book House",name:"Notebook",qtyText:"200 Page",price:60,category:"Books",offer:"none",img:"",barcode:"",emoji:"📓"},
+ {id:18,sellerId:4,shop:"Daily Grocery Mart",name:"Milk Haalu",qtyText:"500ml",price:28,category:"Grocery",offer:"none",img:"",barcode:"",emoji:"🥛"}];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 function dist(a,b,c,d){if(!a||!c)return 1;const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.asin(Math.sqrt(h))}
@@ -35,10 +77,10 @@ function printBill(o){
 }
 export default function App(){
  const [view,setView]=useState("home"),[cat,setCat]=useState("All"),[search,setSearch]=useState(""),[catSearch,setCatSearch]=useState("");
- const [sellers,setSellers]=useState(()=>load("ask_sellers",[{id:1,shop:"Fresh Kirana Store",phone:"9000000001",pass:"1234",category:"Kirana",lat:0,lng:0},{id:2,shop:"Trendy Dress Point",phone:"9000000002",pass:"1234",category:"Cloth",lat:0,lng:0}]));
- const [dboys,setDboys]=useState(()=>load("ask_dboys",[]));
- const [products,setProducts]=useState(()=>load("ask_products",[{id:1,sellerId:1,shop:"Fresh Kirana Store",name:"Rice",qtyText:"5kg",price:299,category:"Kirana",offer:"none",img:"",barcode:""},{id:2,sellerId:2,shop:"Trendy Dress Point",name:"T-Shirt",qtyText:"L Size",price:499,category:"Cloth",offer:"bogo",img:"",barcode:""}]));
- const [orders,setOrders]=useState(()=>load("ask_orders",[])),[catalog,setCatalog]=useState(()=>load("ask_catalog",[]));
+ const [sellers,setSellers]=useState(()=>load("ask3_sellers",DEMO_SELLERS));
+ const [dboys,setDboys]=useState(()=>load("ask3_dboys",[]));
+ const [products,setProducts]=useState(()=>load("ask3_products",DEMO_PRODUCTS));
+ const [orders,setOrders]=useState(()=>load("ask3_orders",[])),[catalog,setCatalog]=useState(()=>load("ask3_catalog",[]));
  const [cart,setCart]=useState({}),[seller,setSeller]=useState(null),[dboy,setDboy]=useState(null);
  const [sf,setSf]=useState({shop:"",phone:"",pass:"",category:"Kirana",lat:0,lng:0}),[df,setDf]=useState({name:"",phone:"",pass:""});
  const [pf,setPf]=useState({name:"",qtyText:"",price:"",category:"Kirana",offer:"none",img:"",barcode:"",emoji:"🛒"});
@@ -46,16 +88,16 @@ export default function App(){
  const [trackPhone,setTrackPhone]=useState(""),[lastOrder,setLastOrder]=useState(null),[scanMsg,setScanMsg]=useState("");
  const [billItems,setBillItems]=useState([]),[billMsg,setBillMsg]=useState("");
  const videoRef=useRef(null),watchRef=useRef(null);
- useEffect(()=>save("ask_sellers",sellers),[sellers]);useEffect(()=>save("ask_dboys",dboys),[dboys]);
- useEffect(()=>save("ask_products",products),[products]);useEffect(()=>save("ask_orders",orders),[orders]);
- useEffect(()=>save("ask_catalog",catalog),[catalog]);
+ useEffect(()=>save("ask3_sellers",sellers),[sellers]);useEffect(()=>save("ask3_dboys",dboys),[dboys]);
+ useEffect(()=>save("ask3_products",products),[products]);useEffect(()=>save("ask3_orders",orders),[orders]);
+ useEffect(()=>save("ask3_catalog",catalog),[catalog]);
  const gps=fn=>navigator.geolocation.getCurrentPosition(p=>fn(p.coords.latitude,p.coords.longitude),()=>alert("GPS Allow madi"));
  const cartItems=Object.entries(cart).map(([id,qty])=>{const p=products.find(x=>x.id==id);return p?{...p,qty,...lineCalc(p,qty)}:null}).filter(Boolean);
  const gross=cartItems.reduce((s,i)=>s+i.gross,0),discount=cartItems.reduce((s,i)=>s+i.disc,0),productTotal=gross-discount;
  const firstSeller=sellers.find(s=>s.id===cartItems[0]?.sellerId);
  const km=cf.lat&&firstSeller?.lat?dist(cf.lat,cf.lng,firstSeller.lat,firstSeller.lng):1;
  const delivery=cartItems.length?(productTotal>=499?0:km<=2?20:km<=5?40:60):0,total=productTotal+delivery;
- const shown=products.filter(p=>(cat==="All"||p.category===cat)&&(!search||(p.name+" "+p.shop+" "+p.category+" "+(p.barcode||"")).toLowerCase().includes(search.toLowerCase())));
+ const shown=products.filter(p=>(cat==="All"||p.category===cat)&&(!search||(p.name+" "+p.shop+" "+p.category+" "+CAT_LABEL[p.category]+" "+(p.barcode||"")).toLowerCase().includes(search.toLowerCase())));
  const searchSellers=[...new Set(shown.map(p=>p.shop))];
  const updOrder=(id,patch)=>setOrders(prev=>prev.map(o=>o.id===id?{...o,...patch}:o));
  function startTracking(o,name){updOrder(o.id,{status:"Out for Delivery",deliveryName:name});
@@ -109,6 +151,14 @@ export default function App(){
  const card={background:"#fff",border:"1px solid #f0e6da",borderRadius:18,padding:14,margin:6,boxShadow:"0 4px 18px rgba(0,0,0,.07)",overflow:"hidden"};
  const payBadge=o=>o.paid?<div style={{background:"green",color:"#fff",padding:10,borderRadius:10,textAlign:"center",fontWeight:"bold",fontSize:20}}>✅ PAID</div>
   :<div style={{background:"red",color:"#fff",padding:10,borderRadius:10,textAlign:"center",fontWeight:"bold",fontSize:20}}>💵 CASH ON DELIVERY<br/>Collect: ₹{o.total}</div>;
+ const shopCard=(s,i)=><div key={s.id} style={{...card,padding:0,margin:0}}>
+  <div style={{position:"relative"}}><img src={CAT_IMG[s.category]||CAT_IMG.All} style={{width:"100%",height:190,objectFit:"cover"}}/>
+   {i===0&&<span style={{position:"absolute",top:12,left:0,background:"#ff6a00",color:"#fff",fontWeight:"bold",padding:"5px 12px"}}>BESTSELLER</span>}</div>
+  <div style={{padding:16}}><div style={{display:"flex",justifyContent:"space-between"}}><h3 style={{margin:0}}>{s.shop}</h3><span style={{color:"#ff8f00",fontWeight:"bold"}}>★★★★★ 4.{5+i%4}</span></div>
+   <p style={{color:"#555"}}>{CAT_LABEL[s.category]} • {CAT_SUB[s.category]} • Near You</p>
+   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{color:"green",fontWeight:"bold"}}>● Open Now</span>
+    <button style={{...btn,background:"linear-gradient(90deg,#243b9b,#e91e63,#ff6a00)",color:"#fff",borderRadius:22,padding:"10px 24px"}} onClick={()=>{setSearch(s.shop);setCat("All");setView("home");setTimeout(()=>window.scrollTo(0,1600),100)}}>Order →</button></div>
+  </div></div>;
  const orderCard=(o,who)=><div key={o.id} style={{...card,maxWidth:640,margin:"10px auto"}}>
   <b>{o.id}</b> {o.shop}<br/>{o.items?.map(i=>i.name+" x"+i.qty).join(", ")}<br/>{o.customer} {o.phone}<br/>{o.address}<br/>
   Total ₹{o.total} • <b>{o.status}</b>{o.deliveryName&&<div>🚴 {o.deliveryName}</div>}
@@ -129,8 +179,8 @@ export default function App(){
     <span style={{fontSize:27,fontWeight:900,fontStyle:"italic"}}>📍<span style={{color:"#123a7a"}}>ASK</span><span style={{color:"#ff6a00"}}>ME</span><span style={{color:"#e91e63"}}>4</span><span style={{color:"#123a7a"}}>U</span></span>
     <div style={{fontSize:10,color:"#e91e63",fontWeight:"bold",marginLeft:28}}>Keliddu Ella Sigatte</div></div>
    <div><button style={{...nav,color:"#ff6a00",borderBottom:"3px solid #ff6a00"}} onClick={()=>setView("home")}>Home</button>
-    <button style={nav} onClick={()=>{setView("home");setTimeout(()=>window.scrollTo(0,900),100)}}>Shops</button>
-    <button style={nav} onClick={()=>{setView("home");setTimeout(()=>window.scrollTo(0,650),100)}}>Categories</button>
+    <button style={nav} onClick={()=>setView("shops")}>Shops</button>
+    <button style={nav} onClick={()=>setView("categories")}>Categories</button>
     <button style={nav} onClick={()=>setView("track")}>Track</button><button style={nav} onClick={()=>setView("dboy")}>Delivery</button>
     <button style={nav} onClick={()=>setView("admin")}>Admin</button></div>
    <div><span style={{fontWeight:"bold",color:"#243b9b"}}>📍 Your City </span>
@@ -138,7 +188,17 @@ export default function App(){
     <button style={{...btn,border:"2px solid #243b9b",color:"#243b9b",borderRadius:24}} onClick={()=>setView("seller")}>Login</button>
     <button style={{...btn,background:"linear-gradient(90deg,#243b9b,#e91e63,#ff6a00)",color:"#fff",borderRadius:24}} onClick={()=>setView("seller")}>Sign Up</button></div>
   </div>
-  <div style={{maxWidth:1280,margin:"auto",padding:14,paddingBottom:90}}>
+  <div style={{maxWidth:1280,margin:"auto",padding:14,paddingBottom:40}}>
+  {view==="shops"&&<div><button style={btn} onClick={()=>setView("home")}>← Home</button><h2>Ella Shops ({sellers.length})</h2>
+   <div style={{display:"flex",flexWrap:"wrap"}}>{CATS.map(c=><button key={c} style={{...btn,background:cat===c?"#ff6a00":"#fff",color:cat===c?"#fff":"#000"}} onClick={()=>setCat(c)}>{CAT_LABEL[c]}</button>)}</div>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:16,marginTop:12}}>
+    {sellers.filter(s=>cat==="All"||s.category===cat).map((s,i)=>shopCard(s,i))}</div></div>}
+  {view==="categories"&&<div><button style={btn} onClick={()=>setView("home")}>← Home</button><h2>Ella Categories</h2>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:16}}>
+    {CATS.slice(1).map(c=><div key={c} onClick={()=>{setCat(c);setSearch("");setView("home")}} style={{...card,textAlign:"center",cursor:"pointer",margin:0}}>
+     <img src={CAT_IMG[c]} style={{width:150,height:150,objectFit:"cover",borderRadius:"50%"}}/>
+     <h3>{CAT_LABEL[c]}</h3><p>{CAT_SUB[c]}</p><b>{products.filter(p=>p.category===c).length} Product</b></div>)}
+   </div></div>}
   {view==="home"&&<div>
    <div style={{display:"flex",flexWrap:"wrap",gap:24,alignItems:"center",background:"linear-gradient(115deg,#eaf3ff,#fff 45%,#ffe3c7)",padding:"30px 28px"}}>
     <div style={{flex:"1 1 340px"}}>
@@ -151,8 +211,8 @@ export default function App(){
       <select style={{border:"none",background:"#243b9b",color:"#fff",borderRadius:10,fontWeight:"bold"}} value={cat} onChange={e=>setCat(e.target.value)}>
        {CATS.map(c=><option key={c} value={c}>{CAT_LABEL[c]}</option>)}</select>
       <button style={{border:"none",background:"linear-gradient(90deg,#e91e63,#ff6a00)",color:"#fff",borderRadius:10,padding:"0 20px",fontWeight:"bold",cursor:"pointer"}}>🔍 Search</button></div>
-     <p>Popular: {["Biryani","Hotel","Kirana","Mobile","Medical"].map(x=><button key={x} style={{...btn,borderRadius:20,padding:"5px 12px"}} onClick={()=>setSearch(x)}>{x}</button>)}</p>
-     <button style={{...btn,background:"#243b9b",color:"#fff",padding:"15px 26px",fontSize:17}} onClick={()=>window.scrollTo(0,900)}>🛍️ Order Madi →</button>
+     <p>Popular: {["Biryani","Footwear","Electronics","Fashion","Mobile"].map(x=><button key={x} style={{...btn,borderRadius:20,padding:"5px 12px"}} onClick={()=>setSearch(x)}>{x}</button>)}</p>
+     <button style={{...btn,background:"#243b9b",color:"#fff",padding:"15px 26px",fontSize:17}} onClick={()=>setView("shops")}>🛍️ Order Madi →</button>
      <button style={{...btn,padding:"15px 26px",fontSize:17,color:"#ff6a00",border:"2px solid #ff6a00"}} onClick={()=>setView("seller")}>🏪 Seller Add Agi →</button>
      <p style={{fontWeight:"bold",color:"#123a7a"}}>✔ Fast Delivery | <span style={{color:"#ff6a00"}}>✔ Trusted Shops</span> | ✔ Easy Payments</p>
     </div>
@@ -162,23 +222,21 @@ export default function App(){
      <div style={{position:"absolute",top:"46%",right:2,background:"#fff",borderRadius:14,padding:12,fontWeight:"bold",textAlign:"center",boxShadow:"0 6px 20px rgba(0,0,0,.16)"}}>🏪<br/>{sellers.length}+ Shops<br/><small>Nimma Hatti</small></div>
      <div style={{position:"absolute",bottom:8,left:2,background:"#fff",borderRadius:14,padding:12,fontWeight:"bold",textAlign:"center",boxShadow:"0 6px 20px rgba(0,0,0,.16)"}}>📍<br/>Near You</div>
     </div></div>
-   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:26}}><h2>Categories</h2><b style={{color:"#243b9b",cursor:"pointer"}} onClick={()=>setCat("All")}>View All ›</b></div>
-   <div style={{display:"flex",gap:18,overflowX:"auto",padding:"8px 4px 16px",justifyContent:"space-between"}}>
+   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:26}}><h2>Categories</h2>
+    <button style={{...btn,color:"#243b9b",border:"none",fontSize:16}} onClick={()=>setView("categories")}>View All ›</button></div>
+   <div style={{display:"flex",gap:18,overflowX:"auto",padding:"8px 4px 16px"}}>
     {CATS.slice(1).map(c=><div key={c} onClick={()=>setCat(c)} style={{textAlign:"center",cursor:"pointer",minWidth:130}}>
      <img src={CAT_IMG[c]} style={{width:128,height:128,objectFit:"cover",borderRadius:"50%",border:cat===c?"5px solid #ff6a00":"5px solid #ffe9d6"}}/>
      <div style={{fontWeight:900,fontSize:18,marginTop:6}}>{CAT_LABEL[c]}</div><small style={{color:"#666"}}>{CAT_SUB[c]}</small></div>)}
    </div>
-   <div style={{display:"flex",justifyContent:"space-between",alignItems:"end"}}><div><h2 style={{marginBottom:2}}>Featured Shops</h2><small>Ee dinada special offers</small></div><b style={{color:"#243b9b"}}>View All Shops ›</b></div>
+   <div style={{display:"flex",justifyContent:"space-between",alignItems:"end"}}><div><h2 style={{marginBottom:2}}>Featured Shops</h2><small>Ee dinada special offers</small></div>
+    <button style={{...btn,color:"#243b9b",border:"none",fontSize:16}} onClick={()=>{setCat("All");setView("shops")}}>View All Shops ›</button></div>
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:16,marginTop:12}}>
-    {sellers.map((s,i)=><div key={s.id} style={{...card,padding:0,margin:0}}>
-     <div style={{position:"relative"}}><img src={CAT_IMG[s.category]||CAT_IMG.All} style={{width:"100%",height:190,objectFit:"cover"}}/>
-      {i===0&&<span style={{position:"absolute",top:12,left:0,background:"#ff6a00",color:"#fff",fontWeight:"bold",padding:"5px 12px"}}>BESTSELLER</span>}</div>
-     <div style={{padding:16}}><div style={{display:"flex",justifyContent:"space-between"}}><h3 style={{margin:0}}>{s.shop}</h3><span style={{color:"#ff8f00",fontWeight:"bold"}}>★★★★★ 4.{5+i%4}</span></div>
-      <p style={{color:"#555"}}>{CAT_LABEL[s.category]} • {CAT_SUB[s.category]} • Near You</p>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{color:"green",fontWeight:"bold"}}>● Open Now</span>
-       <button style={{...btn,background:"linear-gradient(90deg,#243b9b,#e91e63,#ff6a00)",color:"#fff",borderRadius:22,padding:"10px 24px"}} onClick={()=>{setSearch(s.shop);setCat("All")}}>Order →</button></div>
-     </div></div>)}
+    {sellers.slice(0,6).map((s,i)=>shopCard(s,i))}
    </div>
+   <div style={{background:"linear-gradient(90deg,#243b9b,#e91e63,#ff6a00)",color:"#fff",borderRadius:22,padding:28,marginTop:30,textAlign:"center"}}>
+    <h2 style={{margin:4}}>🎁 ₹499 Mele FREE Delivery!</h2><p>Buy 1 Get 1, 10% Off, 20% Off offers ella shop alli ide</p>
+    <button style={{...btn,padding:"12px 28px",fontSize:17}} onClick={()=>setView("shops")}>Eega Order Madi →</button></div>
    <h2 style={{marginTop:30}}>Products {search&&<small>• {shown.length} product, {searchSellers.length} seller</small>}</h2>
    {shown.length===0&&<p>Product siglilla 😅</p>}
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:12}}>
@@ -190,6 +248,10 @@ export default function App(){
      <b style={{fontSize:22}}>₹{p.price}</b><br/>
      <button style={{...btn,background:"linear-gradient(90deg,#243b9b,#ff6a00)",color:"#fff",width:"94%"}} onClick={()=>setCart({...cart,[p.id]:(cart[p.id]||0)+1})}>Add to Cart</button>
     </div>)}
+   </div>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:12,marginTop:30}}>
+    {[["🛵 Fast Delivery","30-45 mins alli manege"],["🏪 Trusted Shops","Nimma oorina angadigalu"],["💵 Easy Payment","UPI athava Cash on Delivery"],["📍 Live Tracking","Delivery boy location nodi"]].map(x=>
+     <div key={x[0]} style={{...card,textAlign:"center",margin:0}}><h3>{x[0]}</h3><p>{x[1]}</p></div>)}
    </div></div>}
   {view==="cart"&&<div style={{maxWidth:640,margin:"auto"}}><h3>Cart Bill</h3>
    {cartItems.map(i=><div key={i.id} style={card}><b>{i.name} {i.qtyText}</b> 🏪{i.shop} x{i.qty} = ₹{i.gross}
@@ -237,7 +299,7 @@ export default function App(){
     <input style={inp} placeholder="Barcode number" value={pf.barcode} onChange={e=>setPf({...pf,barcode:e.target.value})}/>
     <button style={btn} onClick={()=>lookupBarcode(pf.barcode)}>Barcode Search</button>
     <input style={inp} placeholder="Product hesaru" value={pf.name} onChange={e=>setPf({...pf,name:e.target.value})}/>
-    <input style={inp} placeholder="Quantity ex: 100g / 1kg" value={pf.qtyText} onChange={e=>setPf({...pf,qtyText:e.target.value})}/>
+    <input style={inp} placeholder="Quantity / Size ex: 1kg / 8 Size" value={pf.qtyText} onChange={e=>setPf({...pf,qtyText:e.target.value})}/>
     <select style={inp} value={pf.category} onChange={e=>setPf({...pf,category:e.target.value})}>{CATS.slice(1).map(c=><option key={c} value={c}>{CAT_LABEL[c]}</option>)}</select>
     <input style={inp} placeholder="Photo link (optional)" value={pf.img} onChange={e=>setPf({...pf,img:e.target.value})}/>
     <select style={inp} value={pf.offer} onChange={e=>setPf({...pf,offer:e.target.value})}><option value="none">No Offer</option><option value="bogo">Buy 1 Get 1</option><option value="10">10% Off</option><option value="20">20% Off</option></select>
@@ -267,6 +329,15 @@ export default function App(){
      <option>Order Placed</option><option>Accepted</option><option>Packing</option><option>Assigned to Delivery Boy</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div>)}
   </div>}
   </div>
+  <div style={{background:"#123a7a",color:"#fff",padding:"34px 20px 90px",textAlign:"center"}}>
+   <div style={{fontSize:34,fontWeight:900,fontStyle:"italic"}}>ASK<span style={{color:"#ff6a00"}}>ME</span><span style={{color:"#ff4d94"}}>4U</span></div>
+   <p>Keliddu Ella Sigatte • Swalpa Kelasa, Ellarigu Anukula</p>
+   <p><button style={{...nav,color:"#fff"}} onClick={()=>setView("home")}>Home</button>
+    <button style={{...nav,color:"#fff"}} onClick={()=>setView("shops")}>Shops</button>
+    <button style={{...nav,color:"#fff"}} onClick={()=>setView("categories")}>Categories</button>
+    <button style={{...nav,color:"#fff"}} onClick={()=>setView("seller")}>Seller</button>
+    <button style={{...nav,color:"#fff"}} onClick={()=>setView("track")}>Track</button></p>
+   <p>📞 9008193764 • 💬 WhatsApp Order</p><small>© ASKME4U</small></div>
   <a href="https://wa.me/919008193764" target="_blank" style={{position:"fixed",right:16,bottom:16,background:"#25D366",color:"#fff",padding:"13px 20px",borderRadius:30,fontWeight:"bold",textDecoration:"none",zIndex:20}}>💬 WhatsApp</a>
  </div>
 }
