@@ -231,7 +231,7 @@ export default function App(){
   {(who==="seller"||who==="dboy")&&o.status==="Out for Delivery"&&<div>
    {!o.paid&&!o.cashCollected&&<button style={{...btn,background:"red",color:"#fff"}} onClick={()=>updOrder(o.id,{cashCollected:true})}>💵 Cash Collect ₹{o.total}</button>}
    <button style={{...btn,background:"green",color:"#fff"}} onClick={()=>deliver(o)}>✅ Delivered</button></div>}
-  <button style={btn} onClick={()=>printBill(o)}>🖨️ Bill Print</button></div>;
+  {who!=="customer"&&callBtn(o.phone,"Call Customer")}{who!=="customer"&&waBtn(o.phone,"ASKME4U Order "+o.id+" Status: "+o.status+" Total Rs."+o.total,"WhatsApp Customer")}{who==="customer"&&callBtn((sellers.find(s=>s.id===o.sellerId)||{}).phone||"","Call Seller")}{who==="customer"&&waBtn((sellers.find(s=>s.id===o.sellerId)||{}).phone||"","ASKME4U Order "+o.id,"WhatsApp Seller")}{who==="customer"&&o.deliveryBoyId&&callBtn((dboys.find(d=>d.id===o.deliveryBoyId)||{}).phone||"","Call Delivery Boy")}<button style={btn} onClick={()=>printBill(o)}>🖨️ Bill Print</button></div>;
  const searchBox=<div style={{position:"relative",maxWidth:560}}>
   <div style={{display:"flex",background:"#fff",borderRadius:14,padding:5,boxShadow:"0 6px 20px rgba(0,0,0,.12)",boxSizing:"border-box"}}>
    <input style={{flex:1,border:"none",outline:"none",padding:11,fontSize:15,minWidth:60}} placeholder="🔍 Search for Products, Shops and More" value={search}
