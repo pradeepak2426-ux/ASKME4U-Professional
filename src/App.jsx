@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import {wa,orderSound,callBtn,waBtn} from "./features.jsx";const UPI="9008193764@ybl";
-const UPI="9008193764@ybl";const ADMIN_PASS="askme4u123";
+import {wa,orderSound,callBtn,waBtn} from "./features.jsx";
+const UPI="9008193764@ybl";
+const ADMIN_PASS="askme4u123";
 const CATS=["All","Hotel","Kirana","Grocery","Cloth","Footwear","Electronics","Medical","Beauty","Toys","Home","Books","Other"];
 const CAT_LABEL={All:"All",Hotel:"Hotel",Kirana:"Kirana",Grocery:"Bakery / Grocery",Cloth:"Fashion",Footwear:"Footwear",Electronics:"Electronics",Medical:"Medicine",Beauty:"Beauty",Toys:"Toys",Home:"Home Items",Books:"Books",Other:"Mobile"};
 const CAT_SUB={Hotel:"Hotels & Food",Kirana:"Daily Needs",Grocery:"Fresh Items",Cloth:"Dress & Fashion",Footwear:"Shoes & Chappal",Electronics:"TV, Fan, Fridge",Medical:"Health Care",Beauty:"Cosmetics",Toys:"Kids Toys",Home:"Mane Items",Books:"Books & Stationery",Other:"Phones & Accessories",All:"Ella Shop"};
