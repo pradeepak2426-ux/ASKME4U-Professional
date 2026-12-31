@@ -95,6 +95,14 @@ export default function App(){
  const [trackPhone,setTrackPhone]=useState(""),[lastOrder,setLastOrder]=useState(null),[scanMsg,setScanMsg]=useState("");
  const [billItems,setBillItems]=useState([]),[billMsg,setBillMsg]=useState("");
  const videoRef=useRef(null),watchRef=useRef(null);
+ const prevOrders=useRef(null);
+useEffect(()=>{if(!prevOrders.current){prevOrders.current=orders;return}
+ orders.forEach(o=>{const old=prevOrders.current.find(x=>x.id===o.id);
+  const mine=(seller&&o.sellerId===seller.id)||(dboy&&o.deliveryBoyId===dboy.id)||admin;
+  if(mine&&(!old||old.status!==o.status)){try{orderSound()}catch(e){}
+   if(navigator.vibrate)navigator.vibrate([400,200,400,200,600]);
+   alert((!old?"🔔 Hosa Order! ":"🔔 Order Update: "+o.status+"\n")+o.id+" ₹"+o.total)}});
+ prevOrders.current=orders},[orders]);
  useEffect(()=>save("ask4_sellers",sellers),[sellers]);useEffect(()=>save("ask3_dboys",dboys),[dboys]);
  useEffect(()=>save("ask3_customers",customers),[customers]);
  useEffect(()=>save("ask4_products",products),[products]);useEffect(()=>save("ask3_orders",orders),[orders]);
@@ -120,10 +128,10 @@ export default function App(){
   setImgMsg("🔍 Photo hudkuta ide...");setImgResults([]);
   const local=products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase().split(" ")[0])).map(p=>p.img||CAT_IMG[p.category]);
   try{
-   const url=`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}%20filetype:bitmap&gsrnamespace=6&gsrlimit=16&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
+   const url=`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}%20filetype:bitmap&gsrnamespace=6&gsrlimit=500&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
    const j=await(await fetch(url)).json();
    const imgs=Object.values(j.query?.pages||{}).map(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url).filter(Boolean);
-   const all=[...new Set([...local,...imgs])].slice(0,16);
+   const all=[...new Set([...local,...imgs])].slice(0,500);
    setImgResults(all);setImgMsg(all.length?"👇 Photo click madi select madi":"Photo siglilla, bere name try madi");
   }catch{setImgResults([...new Set(local)]);setImgMsg(local.length?"👇 Photo select madi":"Internet problem, bere name try madi")}}
  function startTracking(o,name){updOrder(o.id,{status:"Out for Delivery",deliveryName:name});
