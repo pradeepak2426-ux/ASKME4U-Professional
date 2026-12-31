@@ -388,7 +388,7 @@ export default function App(){
    <input style={inp} placeholder="Nimma hesaru" value={cf.name} onChange={e=>setCf({...cf,name:e.target.value})}/>
    <input style={inp} placeholder="10 digit phone" value={cf.phone} onChange={e=>setCf({...cf,phone:e.target.value})}/>
    <input style={inp} placeholder="Full address" value={cf.address} onChange={e=>setCf({...cf,address:e.target.value})}/>
-   <button style={btn} onClick={()=>gps((lat,lng)=>setCf({...cf,lat,lng}))}>📍 GPS Hakki</button><p>Distance: {km.toFixed(1)} km</p>
+   <button style={btn} onClick={()=>gps(async(lat,lng)=>{let a="";try{let r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);let j=await r.json();a=j.display_name||""}catch(e){}setCf({...cf,lat,lng,address:a||cf.address});alert(a?"GPS Address Set ✅":"GPS Location Set ✅")})}>📍 Use My Current Location (GPS)</button>
    <button style={{...btn,background:payMethod==="upi"?"#673ab7":"#fff",color:payMethod==="upi"?"#fff":"#000"}} onClick={()=>setPayMethod("upi")}>📱 UPI (PAID)</button>
    <button style={{...btn,background:payMethod==="cod"?"red":"#fff",color:payMethod==="cod"?"#fff":"#000"}} onClick={()=>setPayMethod("cod")}>💵 Cash on Delivery</button><br/>
    {payMethod==="upi"&&<a href={`upi://pay?pa=${UPI}&pn=ASKME4U&am=${total}&cu=INR`}><button style={{...btn,background:"#673ab7",color:"#fff"}}>UPI Pay ₹{total}</button></a>}
