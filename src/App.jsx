@@ -355,7 +355,7 @@ useEffect(()=>{if(!prevOrders.current){prevOrders.current=orders;return}
     </div>
     <div style={{flex:"1 1 300px",position:"relative",minWidth:0}}>
      <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=900&auto=format&fit=crop" style={{width:"100%",height:330,objectFit:"cover",borderRadius:"50% 46% 52% 48%",border:"10px solid #ff6a00",borderLeftColor:"#243b9b",boxSizing:"border-box"}}/>
-     <div style={{position:"absolute",top:2,right:4,background:"#fff",borderRadius:14,padding:10,fontWeight:"bold",textAlign:"center",boxShadow:"0 6px 20px rgba(0,0,0,.16")}}>}<span style={{fontSize:30}}>🏍️</span>br/>Fast Delivery<br/><small>2 mins per KM perKM perKM</small></div>
+     <div style={{position:"absolute",top:2,right:4,background:"#fff",borderRadius:14,padding:10,fontWeight:"bold",textAlign:"center",boxShadow:"0 6px 20px rgba(0,0,0,.16")}}>}<span style={{fontSize:30}}>🏍️</span>br/>Fast Delivery<br/><small>2mins perKM</small></div>
      <div style={{position:"absolute",bottom:2,right:4,background:"#fff",borderRadius:14,padding:10,fontWeight:"bold",textAlign:"center",boxShadow:"0 6px 20px rgba(0,0,0,.16)"}}>🏪<br/>{sellers.length}+ Shops<br/><small>Nimma Hatti</small></div>
     </div></div>
    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:24}}><h2>Categories</h2>
