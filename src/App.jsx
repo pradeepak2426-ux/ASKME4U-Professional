@@ -83,6 +83,10 @@ export default function App(){
  const [customers,setCustomers]=useState(()=>load("ask3_customers",[]));
  const [products,setProducts]=useState(()=>load("ask4_products",DEMO_PRODUCTS));
  const [orders,setOrders]=useState(()=>load("ask3_orders",[])),[catalog,setCatalog]=useState(()=>load("ask3_catalog",[]));
+const [settlements,setSettlements]=useState(()=>load("ask4_settlements",[]));
+useEffect(()=>save("ask4_settlements",settlements),[settlements]);
+const paidTo=(type,id)=>settlements.filter(s=>s.type===type&&s.refId===id).reduce((a,s)=>a+s.amount,0);
+const paySettlement=(type,id,name,bal)=>{const a=Number(prompt(name+" ge eshtu pay madthira? Balance ₹"+bal,bal));if(a>0)setSettlements([{id:Date.now(),type,refId:id,amount:a,date:new Date().toLocaleString()},...settlements])}; 
  const [cart,setCart]=useState({}),[seller,setSeller]=useState(null),[dboy,setDboy]=useState(null),[customer,setCustomer]=useState(null);
  const [admin,setAdmin]=useState(false),[adminPass,setAdminPass]=useState(""),[shopPage,setShopPage]=useState(null);
  const [productPage,setProductPage]=useState(null),[sort,setSort]=useState("popular"),[selSize,setSelSize]=useState("L"),[selColor,setSelColor]=useState("Green");
@@ -416,6 +420,13 @@ useEffect(()=>{if(!prevOrders.current){prevOrders.current=orders;return}
     {resetBox(sellerReset)}</div>
    :<div><h3>{seller.shop} ({CAT_LABEL[seller.category]})</h3><button style={btn} onClick={()=>setSeller(null)}>Logout</button>
     <button style={btn} onClick={()=>openShop(seller)}>🏪 Nimma Shop Nodi</button>
+    <button style={btn} onClick={()=>Notification.requestPermission()}>🔔 Notification Allow Madi</button>
+{(()=>{const my=orders.filter(o=>o.sellerId===seller.id&&o.status==="Delivered");
+ const sale=my.reduce((s,o)=>s+o.productTotal,0),paid=paidTo("seller",seller.id);
+ const balance=Math.max(0,Math.round(sale*.9)-paid);
+ return <div style={{...card,background:"#e8f5e9"}}>
+ <h3>💰 Nimma Balance: ₹{balance}</h3>
+ <p>Delivered Orders: {my.length}<br/>Total Sale: ₹{sale}<br/>Admin Paid: ₹{paid}</p></div>})()}
 
     <div style={{...card,margin:"14px 0"}}>
      <h3 style={{marginTop:0}}>➕ Product Add Madi (Easy)</h3>
@@ -472,6 +483,12 @@ useEffect(()=>{if(!prevOrders.current){prevOrders.current=orders;return}
     <button style={{...btn,background:"#ff7a00",color:"#fff"}} onClick={dSignup}>Sign Up</button><button style={btn} onClick={dLogin}>Login</button>
     {resetBox(dReset)}</div>
    :<div><h3>🚴 {dboy.name}</h3><p>📞 {dboy.phone}</p><button style={btn} onClick={()=>setDboy(null)}>Logout</button>
+    <button style={btn} onClick={()=>Notification.requestPermission()}>🔔 Notification Allow Madi</button>
+{(()=>{const my=orders.filter(o=>o.deliveryBoyId===dboy.id&&o.status==="Delivered");
+ const earn=my.reduce((s,o)=>s+(o.delivery||20),0),paid=paidTo("dboy",dboy.id);
+ return <div style={{...card,background:"#e8f5e9"}}>
+ <h3>💰 Nimma Balance: ₹{Math.max(0,earn-paid)}</h3>
+ <p>Delivered: {my.length}<br/>Total Earning: ₹{earn}<br/>Admin Paid: ₹{paid}</p></div>})()}
     <h4>Nimge Assign Aada Orders</h4>
     {orders.filter(o=>o.deliveryBoyId===dboy.id).length===0&&<p>Order innu assign aagilla</p>}
     {orders.filter(o=>o.deliveryBoyId===dboy.id).map(o=><div key={o.id}>{orderCard(o,"dboy")}
@@ -486,6 +503,16 @@ useEffect(()=>{if(!prevOrders.current){prevOrders.current=orders;return}
     <button style={{...btn,background:"#123a7a",color:"#fff",width:"95%",padding:14}} onClick={adminLogin}>🔐 Login</button></div>
    :<div><h3>Admin</h3><button style={btn} onClick={()=>{setAdmin(false);setAdminPass("")}}>Logout</button>
     <p>Sellers: {sellers.length}<br/>Customers: {customers.length}<br/>Delivery Boys: {dboys.length}<br/>Products: {products.length}<br/>Orders: {orders.length}<br/>Commission: ₹{Math.round(orders.reduce((s,o)=>s+o.productTotal,0)*.1)}</p>
+   <div style={card}><h3>💰 Settlement Pay Madi</h3>
+{sellers.map(s=>{const sale=orders.filter(o=>o.sellerId===s.id&&o.status==="Delivered").reduce((a,o)=>a+o.productTotal,0);
+ const bal=Math.max(0,Math.round(sale*.9)-paidTo("seller",s.id));
+ return <p key={s.id}>{s.shop||s.name}: <b>₹{bal}</b> {bal>0&&<button style={btn} onClick={()=>paySettlement("seller",s.id,s.shop||s.name,bal)}>Pay</button>}</p>})}
+{dboys.map(d=>{const earn=orders.filter(o=>o.deliveryBoyId===d.id&&o.status==="Delivered").reduce((a,o)=>a+(o.delivery||20),0);
+ const bal=Math.max(0,earn-paidTo("dboy",d.id));
+ return <p key={d.id}>🛵 {d.name}: <b>₹{bal}</b> {bal>0&&<button style={btn} onClick={()=>paySettlement("dboy",d.id,d.name,bal)}>Pay</button>}</p>})}
+<h4>Payment History</h4>
+{settlements.map(s=><p key={s.id}>₹{s.amount} • {s.type} • {s.date}</p>)}
+</div>
     <h4>Ella Sellers</h4>{sellers.map(s=><div key={s.id} style={card}>🏪 <b>{s.shop}</b> • {CAT_LABEL[s.category]}<br/>📞 {s.phone} {s.blocked?'🚫 Blocked':''}<br/><button onClick={()=>{const shop=prompt('Shop name',s.shop);if(!shop)return;const phone=prompt('Phone',s.phone);if(!phone)return;setSellers(p=>p.map(x=>x.id===s.id?{...x,shop,phone}:x));setProducts(p=>p.map(x=>x.sellerId===s.id?{...x,shop}:x));alert('Seller updated ✅')}}>✏️ Edit</button> <button onClick={()=>setSellers(p=>p.map(x=>x.id===s.id?{...x,blocked:!x.blocked}:x))}>{s.blocked?'✅ Unblock':'🚫 Block'}</button> <button onClick={()=>{if(confirm('Seller delete madbekaa?')){setSellers(p=>p.filter(x=>x.id!==s.id));setProducts(p=>p.filter(x=>x.sellerId!==s.id))}}}>🗑️ Delete</button></div>)}
     <h4>Ella Delivery Boys</h4>{dboys.map(d=><div key={d.id} style={card}>🚴 <b>{d.name}</b> 📞 {d.phone} {d.blocked?'🚫 Blocked':''}<br/><button onClick={()=>{const name=prompt('Name',d.name);if(!name)return;const phone=prompt('Phone',d.phone);if(!phone)return;setDboys(p=>p.map(x=>x.id===d.id?{...x,name,phone}:x));alert('Delivery boy updated ✅')}}>✏️ Edit</button> <button onClick={()=>setDboys(p=>p.map(x=>x.id===d.id?{...x,blocked:!x.blocked}:x))}>{d.blocked?'✅ Unblock':'🚫 Block'}</button> <button onClick={()=>{if(confirm('Delivery boy delete madbekaa?'))setDboys(p=>p.filter(x=>x.id!==d.id))}}>🗑️ Delete</button></div>)}
     <h4>Ella Orders</h4>
